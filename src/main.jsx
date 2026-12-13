@@ -1,14 +1,12 @@
-import { StrictMode } from 'react'
+import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import "./styles/Title.css"
 import "./styles/Main.css"
 import "./styles/Cards.css"
-import CardContainer from './components/CardContainer'
-import Title from './components/Title'
+import App from './components/App'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Title></Title>
-    <CardContainer></CardContainer>
+    <App></App>
   </StrictMode>
 )

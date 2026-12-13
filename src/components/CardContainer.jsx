@@ -3,31 +3,37 @@ import Card from "./Card";
 
 let pokemonNames = ["pikachu", "bulbasaur", "ivysaur", "venusaur", "charmander", "charmeleon", "charizard", "squirtle", "wartortle", "blastoise", "caterpie", "metapod"];
 
-export default function CardContainer() {
-  let [clickedPokemon, setClickedPokemon] = useState();
+export default function CardContainer({ currentCount, highestCount, onCurrentCountChange, onHighestCountChange }) {
+  let [clickedPokemon, setClickedPokemon] = useState(null);
+  let [previousPokemon, setPreviousPokemon] = useState([]);
   let [pokemons, setPokemons] = useState(pokemonNames);
 
-  const handleShuffle = () => {
-    const shuffled = [...pokemonNames].sort(() => 0.5 - Math.random());
-    setPokemons(shuffled);
-  }
-
-  const handleClick = (card) => {
-    setClickedPokemon(card.lastChild.textContent);
-    handleShuffle();
-  };
-
-  const checkClick = (e) => {
+  const handleClick = (e) => {
     if (e.target.className === "card") {
-      handleClick(e.target);
+      const currentPokemon = e.target.lastChild.textContent;
+      setClickedPokemon(currentPokemon);
+
+      if (previousPokemon.includes(currentPokemon)) {
+        if (currentCount > highestCount) {
+          onHighestCountChange(currentCount);
+          onCurrentCountChange(0);
+        }
+
+        setPreviousPokemon([]);
+      } else  {
+        setPreviousPokemon([...previousPokemon, currentPokemon]);
+        onCurrentCountChange(currentCount + 1);
+      }
+
+      const shuffled = [...pokemonNames].sort(() => 0.5 - Math.random());
+      setPokemons(shuffled);
     }
   }
-
+  
   useEffect(() => {
-    window.addEventListener("click", checkClick);
-
-    return () => window.removeEventListener("click", checkClick);
-  }, []);
+    window.addEventListener("click", handleClick);
+    return () => window.removeEventListener("click", handleClick);
+  }, [clickedPokemon, previousPokemon, currentCount, highestCount]);
 
   return (
     <div className="cards">
